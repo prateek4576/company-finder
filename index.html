@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f6fb" />
+    <meta
+      name="description"
+      content="Search and explore company records by name, previous name or company number."
+    />
+    <title>Company Finder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Manrope:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Company Finder home">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span class="brand-name">Company<span>Finder</span></span>
+      </a>
+      <div class="topbar-right">
+        <button
+          id="theme-toggle"
+          class="theme-toggle"
+          type="button"
+          aria-label="Switch to dark mode"
+          aria-pressed="false"
+          title="Switch to dark mode"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8a8.5 8.5 0 1 0 11.6 11.6Z"
+            />
+          </svg>
+        </button>
+        <label
+          class="upload-button"
+          for="csv-upload"
+          title="Load a different CSV file"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15.5v3A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-3"
+            />
+          </svg>
+          <span>Replace CSV</span>
+        </label>
+        <input
+          id="csv-upload"
+          class="visually-hidden"
+          type="file"
+          accept=".csv,text/csv"
+        />
+      </div>
+    </header>
+
+    <main id="top" class="page-shell">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            COMPANY DIRECTORY
+          </div>
+          <h1 id="page-title">
+            Find the right company.<br /><span>Without the guesswork.</span>
+          </h1>
+          <p class="hero-description">
+            Search by company name, previous name, or company number. Even a
+            small spelling mistake won't get in your way.
+          </p>
+        </div>
+
+        <aside class="dataset-card" aria-label="Dataset summary">
+          <div class="dataset-top">
+            <div class="dataset-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5zM8 7h8M8 11h8M8 15h5"
+                />
+              </svg>
+            </div>
+            <span class="dataset-badge">LOCAL CSV</span>
+          </div>
+          <div class="dataset-number" id="total-companies">—</div>
+          <div class="dataset-label">companies in this dataset</div>
+          <div class="dataset-divider"></div>
+          <div class="dataset-foot">
+            <span id="status-dot" class="indicator-dot"></span>
+            <span id="dataset-status">Loading company records…</span>
+          </div>
+        </aside>
+      </section>
+
+      <section
+        id="search-section"
+        class="search-panel"
+        aria-label="Search and filter companies"
+      >
+        <div class="search-label">
+          <label for="search-input">Search companies</label>
+          <span class="search-label-tip">Fuzzy matching enabled</span>
+        </div>
+
+        <form id="search-form" class="search-box" novalidate>
+          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.8" />
+            <path d="m16 16 4.2 4.2" />
+          </svg>
+
+          <input
+            id="search-input"
+            type="search"
+            maxlength="150"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Try a company name, old name, or company number…"
+            aria-describedby="search-hint search-feedback"
+          />
+
+          <button
+            id="clear-search"
+            class="clear-search"
+            type="button"
+            aria-label="Clear search"
+            title="Clear search"
+            hidden
+          >
+            ✕
+          </button>
+
+          <button id="search-submit" class="search-submit" type="submit">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10.8" cy="10.8" r="6.8" />
+              <path d="m16 16 4.2 4.2" />
+            </svg>
+            <span>Search</span>
+          </button>
+        </form>
+
+        <p
+          id="search-feedback"
+          class="search-feedback"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></p>
+
+        <p id="search-hint" class="search-hint">
+          Results appear after you click Search or press Enter. Spelling
+          mistakes are okay — similar matches will be shown too.
+        </p>
+
+        <div class="filter-row">
+          <!-- NEW: Search field -->
+          <div class="filter-group">
+            <label for="search-field-filter">Search in</label>
+            <div class="select-wrap">
+              <select id="search-field-filter">
+                <option value="all">All fields</option>
+                <option value="name">Company name</option>
+                <option value="old_name">Old name</option>
+                <!-- <option value="company_number">Company number</option> -->
+              </select>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m7 10 5 5 5-5" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Existing State filter -->
+          <div class="filter-group">
+            <label for="state-filter">State</label>
+            <div class="select-wrap">
+              <select id="state-filter">
+                <option value="">All states</option>
+              </select>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m7 10 5 5 5-5" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Existing Status filter -->
+          <div class="filter-group">
+            <label for="status-filter">Company status</label>
+            <div class="select-wrap">
+              <select id="status-filter">
+                <option value="">All statuses</option>
+              </select>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m7 10 5 5 5-5" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Existing Reset button -->
+          <button id="reset-filters" class="reset-button" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 11a8 8 0 1 1 2.2 5.5M4 5v6h6" />
+            </svg>
+            Reset filters
+          </button>
+        </div>
+      </section>
+
+      <section class="results-section" aria-live="polite" aria-busy="true">
+        <div class="results-heading">
+          <div>
+            <div class="results-title-row">
+              <h2>Company results</h2>
+              <span id="result-count" class="result-count">Loading…</span>
+            </div>
+            <p id="results-summary" class="results-summary">
+              Getting your company directory ready.
+            </p>
+          </div>
+          <div class="results-note">
+            <span class="note-check">✓</span>
+            Checks current &amp; previous names
+          </div>
+        </div>
+
+        <div id="results-grid" class="results-grid"></div>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="m15.5 15.5 4 4M8 10.5h5" />
+            </svg>
+          </div>
+          <h3>No companies found</h3>
+          <p id="empty-message">
+            We couldn't find a company matching that search.
+          </p>
+          <div class="try-next">
+            <strong>Things to try next</strong>
+            <ul>
+              <li>Check the spelling, or search with fewer letters.</li>
+              <li>Try an old company name or part of the company number.</li>
+              <li>Clear one or both filters to broaden your results.</li>
+            </ul>
+          </div>
+          <div class="empty-actions">
+            <button id="empty-reset" class="primary-button" type="button">
+              Clear search and filters
+            </button>
+            <button
+              id="load-demo"
+              class="secondary-button"
+              type="button"
+              hidden
+            >
+              Load sample dataset
+            </button>
+          </div>
+        </div>
+
+        <div class="load-more-wrap">
+          <button id="load-more" class="load-more-button" type="button" hidden>
+            Load more companies <span aria-hidden="true">↓</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- =========================================
+     FREQUENTLY ASKED QUESTIONS
+========================================= -->
+
+    <section class="faq-section" id="faq" aria-labelledby="faq-title">
+      <div class="faq-inner">
+        <!-- FAQ Heading -->
+        <div class="faq-heading">
+          <div class="faq-heading-copy">
+            <span class="faq-eyebrow">
+              <span class="faq-eyebrow-dot"></span>
+              HELP CENTER
+            </span>
+
+            <h2 id="faq-title">Frequently Asked Questions</h2>
+
+            <p>
+              Everything you need to know about searching, filtering, and
+              exploring company records.
+            </p>
+          </div>
+        </div>
+
+        <!-- FAQ Accordion -->
+        <div class="faq-grid">
+          <!-- Question 1 -->
+          <details class="faq-item" open>
+            <summary>
+              <span class="faq-question">
+                What can I search for using Company Finder?
+              </span>
+              <span class="faq-toggle" aria-hidden="true"></span>
+            </summary>
+
+            <div class="faq-answer">
+              <p>
+                You can search for companies using their current company name,
+                previous company name, or company identification number (CIN).
+                You can also use the Search In filter to specify which field you
+                want to search.
+              </p>
+            </div>
+          </details>
+
+          <!-- Question 2 -->
+          <details class="faq-item">
+            <summary>
+              <span class="faq-question">
+                Can I find a company if I make a spelling mistake?
+              </span>
+              <span class="faq-toggle" aria-hidden="true"></span>
+            </summary>
+
+            <div class="faq-answer">
+              <p>
+                Yes! Company Finder uses fuzzy matching to identify similar
+                company names. Even if your spelling is not exact, it can find
+                companies with closely matching words and display relevant
+                results.
+              </p>
+            </div>
+          </details>
+
+          <!-- Question 3 -->
+          <details class="faq-item">
+            <summary>
+              <span class="faq-question">
+                What is the purpose of the "Search In" filter?
+              </span>
+              <span class="faq-toggle" aria-hidden="true"></span>
+            </summary>
+
+            <div class="faq-answer">
+              <p>
+                The Search In filter lets you choose where to look for a
+                company. You can search across All Fields, only the current
+                Company Name, only the Old Name.
+              </p>
+            </div>
+          </details>
+
+          <!-- Question 4 -->
+          <details class="faq-item">
+            <summary>
+              <span class="faq-question">
+                Can I combine multiple filters?
+              </span>
+              <span class="faq-toggle" aria-hidden="true"></span>
+            </summary>
+
+            <div class="faq-answer">
+              <p>
+                Absolutely! You can combine the Search In filter with State and
+                Company Status filters to narrow down your results. For example,
+                you can search company names within a particular state and
+                status at the same time.
+              </p>
+            </div>
+          </details>
+
+          <!-- Question 5 -->
+          <details class="faq-item">
+            <summary>
+              <span class="faq-question">
+                Why am I not getting any matching results?
+              </span>
+              <span class="faq-toggle" aria-hidden="true"></span>
+            </summary>
+
+            <div class="faq-answer">
+              <p>
+                Check your spelling, try a shorter search term, or select All
+                Fields in the Search In filter. Also check whether your State
+                and Company Status filters are restricting the results. You can
+                use Reset Filters to clear the filters.
+              </p>
+            </div>
+          </details>
+
+          <!-- Question 6 -->
+          <details class="faq-item">
+            <summary>
+              <span class="faq-question">
+                Where does the company information come from?
+              </span>
+              <span class="faq-toggle" aria-hidden="true"></span>
+            </summary>
+
+            <div class="faq-answer">
+              <p>
+                Company information is loaded from the CSV dataset provided with
+                the website or from a CSV file selected using Replace CSV. The
+                displayed records reflect the contents of that dataset.
+              </p>
+            </div>
+          </details>
+
+          <!-- Question 7 -->
+          <details class="faq-item">
+            <summary>
+              <span class="faq-question">
+                Is the company information updated automatically?
+              </span>
+              <span class="faq-toggle" aria-hidden="true"></span>
+            </summary>
+
+            <div class="faq-answer">
+              <p>
+                No. Company Finder currently works with the CSV dataset you
+                provide. It does not automatically retrieve or verify the latest
+                company information from the Ministry of Corporate Affairs
+                (MCA). Use an updated CSV to refresh the records.
+              </p>
+            </div>
+          </details>
+
+          <!-- Question 8 -->
+          <details class="faq-item">
+            <summary>
+              <span class="faq-question">
+                How can I upload a different company dataset?
+              </span>
+              <span class="faq-toggle" aria-hidden="true"></span>
+            </summary>
+
+            <div class="faq-answer">
+              <p>
+                Click Replace CSV in the navigation bar and select your new CSV
+                file. The website will read the selected file and update the
+                company records and available filters.
+              </p>
+            </div>
+          </details>
+        </div>
+
+        <!-- FAQ Bottom Note -->
+        <!-- <div class="faq-bottom-note">
+          <span class="faq-note-icon" aria-hidden="true">i</span>
+
+          <p>
+            Company Finder displays information from your selected CSV dataset.
+            Always refer to official sources when independent verification is
+            required.
+          </p>
+        </div> -->
+      </div>
+    </section>
+
+    <footer class="site-footer" id="site-footer">
+      <div class="footer-inner">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a href="#top" class="footer-logo">
+              <span class="footer-logo-mark">C</span>
+              <span class="footer-logo-name">Company<span>Finder</span></span>
+            </a>
+
+            <p class="footer-description">
+              Find the right company without the guesswork. Search company
+              records using current names, previous names, or company numbers
+              with ease.
+            </p>
+
+            <div class="footer-socials">
+              <a
+                href="https://github.com/prateek4576"
+                class="footer-social-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+                title="GitHub"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M9 19c-4.3 1.3-4.3-2.2-6-2.5m12 5v-3.5c0-1 .1-1.5-.5-2.1 3.3-.4 6.8-1.6 6.8-7.2a5.6 5.6 0 0 0-1.5-3.9 5.2 5.2 0 0 0-.1-3.8s-1.2-.4-4 1.5a13.7 13.7 0 0 0-7.3 0C5.6 1.6 4.4 2 4.4 2a5.2 5.2 0 0 0-.1 3.8 5.6 5.6 0 0 0-1.5 3.9c0 5.6 3.5 6.8 6.8 7.2-.5.5-.6 1.1-.5 2.1V21"
+                  />
+                </svg>
+              </a>
+
+              <a
+                href="https://www.linkedin.com/in/prateek-jangir-software-developer/"
+                class="footer-social-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                title="LinkedIn"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6Z"
+                  />
+                  <rect x="2" y="9" width="4" height="12" />
+                  <circle cx="4" cy="4" r="2" />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="footer-column">
+            <h3>Quick Links</h3>
+            <a href="#top">Home</a>
+            <a href="#search-section">Search Companies</a>
+            <a href="#results-grid">Company Results</a>
+            <a href="#site-footer">About</a>
+          </div>
+
+          <div class="footer-column">
+            <h3>Explore Directory</h3>
+            <a href="#search-section">Search by Company Name</a>
+            <a href="#search-section">Search by Old Name</a>
+            <a href="#search-section">Search by Company Number</a>
+            <a href="#search-section">Filter by State</a>
+            <a href="#search-section">Filter by Status</a>
+            <label class="footer-link" for="csv-upload">Replace CSV</label>
+          </div>
+
+          <div class="footer-column footer-contact">
+            <h3>Contact &amp; Information</h3>
+            <p>Have questions or suggestions? Feel free to get in touch.</p>
+            <a href="mailto:prateekjangir4576@gmail.com" class="footer-email">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="m3 7 9 6 9-6" />
+              </svg>
+              prateekjangir4576@gmail.com
+            </a>
+            <div class="footer-data-info">
+              <span class="footer-data-dot"></span>
+              <span>
+                Company data is loaded from your selected CSV and stays private
+                in this browser session.
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <p class="footer-copyright">
+            © <span id="footer-year">2026</span> Company Finder. All rights
+            reserved.
+          </p>
+          <p class="footer-bottom-note">Built for easier company discovery.</p>
+          <a href="#top" class="footer-back-top">
+            Back to top
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 19V5m-7 7 7-7 7 7" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <div
+      id="toast-region"
+      class="toast-region"
+      aria-live="polite"
+      aria-atomic="true"
+    ></div>
+
+    <noscript>
+      <div class="noscript-message">
+        Please enable JavaScript to use Company Finder.
+      </div>
+    </noscript>
+
+    <script src="script.js"></script>
+  </body>
+</html>
