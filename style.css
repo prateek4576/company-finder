@@ -2174,3 +2174,467 @@ html[data-theme="dark"] .search-highlight {
 .site-footer {
   margin-top: 0;
 }
+
+
+
+/* =========================================
+   COMPANY DETAILS MODAL
+========================================= */
+
+.company-card {
+  cursor: pointer;
+}
+
+.company-card:focus-visible {
+  outline: 3px solid var(--accent-glow);
+  outline-offset: 3px;
+}
+
+.company-card .copy-button {
+  cursor: pointer;
+}
+
+
+/* Main dialog */
+
+.company-modal {
+  width: min(780px, calc(100% - 32px));
+  max-width: 780px;
+
+  max-height: min(88vh, 900px);
+  max-height: min(88dvh, 900px);
+
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+
+  border: 1px solid var(--line);
+  border-radius: 20px;
+
+  background: var(--surface-elevated);
+  color: var(--ink);
+
+  box-shadow: var(--shadow-lg);
+}
+
+.company-modal::backdrop {
+  background: rgba(4, 8, 18, 0.68);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+
+/* Modal entrance animation */
+
+.company-modal[open] {
+  animation: companyModalIn 0.22s ease-out;
+}
+
+@keyframes companyModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+
+/* Modal structure */
+
+.company-modal-shell {
+  display: flex;
+  flex-direction: column;
+
+  max-height: min(88vh, 900px);
+  max-height: min(88dvh, 900px);
+}
+
+
+/* Header */
+
+.company-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+
+  padding: 25px 28px 22px;
+
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.company-modal-heading {
+  min-width: 0;
+}
+
+.modal-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  margin-bottom: 9px;
+
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.modal-eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.company-modal-header h2 {
+  margin: 0;
+
+  color: var(--ink);
+  font-family: "Manrope", sans-serif;
+  font-size: clamp(20px, 3vw, 25px);
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  overflow-wrap: anywhere;
+}
+
+.company-modal-header p {
+  margin: 7px 0 0;
+
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+
+/* Close button */
+
+.modal-close {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+
+  border: 1px solid var(--line);
+  border-radius: 10px;
+
+  color: var(--muted);
+  background: var(--surface-soft);
+
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.modal-close:hover {
+  border-color: var(--red-border);
+  color: var(--red);
+  background: var(--red-soft);
+}
+
+.modal-close svg {
+  width: 18px;
+  height: 18px;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+
+
+/* Scrollable modal content */
+
+.company-modal-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  padding: 23px 28px 28px;
+}
+
+
+/* Status information */
+
+.modal-status-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  margin-bottom: 25px;
+}
+
+.modal-record-type {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+
+/* Details sections */
+
+.modal-detail-section + .modal-detail-section {
+  margin-top: 25px;
+  padding-top: 23px;
+
+  border-top: 1px solid var(--line);
+}
+
+.modal-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  margin-bottom: 16px;
+}
+
+.modal-section-number {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+
+  border-radius: 10px;
+
+  background: var(--accent-soft);
+  color: var(--accent);
+
+  font-family: "Manrope", sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.modal-section-heading h3 {
+  margin: 0;
+
+  color: var(--ink);
+  font-family: "Manrope", sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.modal-section-heading p {
+  margin: 3px 0 0;
+
+  color: var(--muted);
+  font-size: 11px;
+}
+
+
+/* Individual detail cards */
+
+.modal-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.modal-detail {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  padding: 15px 16px;
+
+  border: 1px solid var(--line);
+  border-radius: 11px;
+
+  background: var(--surface-soft);
+}
+
+.modal-detail-wide {
+  grid-column: 1 / -1;
+}
+
+.modal-detail-label {
+  color: var(--muted-light);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.modal-detail-value {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+
+/* Modal footer */
+
+.company-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+
+  padding: 16px 28px;
+
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.modal-source-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  min-width: 0;
+
+  color: var(--muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.modal-source-info strong {
+  color: var(--ink-secondary);
+  font-weight: 700;
+}
+
+.modal-source-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.modal-done-button {
+  min-height: 38px;
+  padding: 0 17px;
+
+  border: 0;
+  border-radius: 9px;
+
+  color: #ffffff;
+  background: var(--accent);
+
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.modal-done-button:hover {
+  background: var(--accent-dark);
+}
+
+
+/* =========================================
+   MODAL RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 600px) {
+
+  .company-modal {
+    width: calc(100% - 20px);
+    max-height: 92vh;
+    max-height: 92dvh;
+
+    border-radius: 16px;
+  }
+
+  .company-modal-shell {
+    max-height: 92vh;
+    max-height: 92dvh;
+  }
+
+  .company-modal-header {
+    padding: 19px 17px 17px;
+    gap: 12px;
+  }
+
+  .company-modal-header h2 {
+    font-size: 20px;
+  }
+
+  .modal-close {
+    width: 34px;
+    height: 34px;
+  }
+
+  .company-modal-content {
+    padding: 19px 16px 23px;
+  }
+
+  .modal-detail-grid {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .modal-detail-wide {
+    grid-column: auto;
+  }
+
+  .modal-detail {
+    padding: 13px 14px;
+  }
+
+  .company-modal-footer {
+    padding: 14px 16px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .modal-done-button {
+    width: 100%;
+  }
+
+  .modal-source-info {
+    max-width: 100%;
+  }
+
+}
+
+
+/* Small phones */
+
+@media (max-width: 390px) {
+
+  .company-modal {
+    width: calc(100% - 14px);
+  }
+
+  .company-modal-header {
+    padding: 17px 14px;
+  }
+
+  .company-modal-content {
+    padding: 17px 13px 20px;
+  }
+
+  .company-modal-footer {
+    padding: 13px;
+  }
+
+}
+
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .company-modal[open] {
+    animation: none;
+  }
+
+  .faq-item,
+  .company-card {
+    transition: none;
+  }
+
+}

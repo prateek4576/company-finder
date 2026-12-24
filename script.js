@@ -35,6 +35,16 @@ const elements = {
   resultCount: document.getElementById("result-count"),
   summary: document.getElementById("results-summary"),
   grid: document.getElementById("results-grid"),
+
+// Company details modal
+companyModal: document.getElementById("company-modal"),
+companyModalTitle: document.getElementById("company-modal-title"),
+companyModalSubtitle: document.getElementById("company-modal-subtitle"),
+companyModalContent: document.getElementById("company-modal-content"),
+companyModalSource: document.getElementById("company-modal-source"),
+companyModalClose: document.getElementById("company-modal-close"),
+companyModalDone: document.getElementById("company-modal-done"),
+
   empty: document.getElementById("empty-state"),
   emptyMessage: document.getElementById("empty-message"),
   loadMore: document.getElementById("load-more"),
@@ -48,6 +58,9 @@ let sourceName = "companies.csv";
 let submittedQuery = "";
 let hasSubmittedSearch = false;
 let isSearchDirty = true;
+
+// Store the card that opened the modal
+let lastFocusedCard = null;
 
 // Search result highlighting
 let searchHighlightTimer = null;
@@ -697,7 +710,14 @@ function renderCard(company, index) {
   );
 
   return `
-    <article class="company-card" style="animation-delay:${Math.min(index * 24, 240)}ms">
+    <article
+  class="company-card"
+  data-company-index="${companies.indexOf(company)}"
+  tabindex="0"
+  aria-haspopup="dialog"
+  aria-label="Open full details for ${escapeHTML(company.name || "company")}"
+  style="animation-delay:${Math.min(index * 24, 240)}ms"
+>
 
       <div class="card-topline">
         <h3 class="company-name">${companyName}</h3>
@@ -750,6 +770,197 @@ function renderCard(company, index) {
 
     </article>`;
 }
+
+
+// =========================================
+// COMPANY DETAILS MODAL
+// =========================================
+
+// Generate an individual detail field
+function renderModalDetail(label, value, fullWidth = false) {
+  return `
+    <div class="modal-detail ${fullWidth ? "modal-detail-wide" : ""}">
+
+      <span class="modal-detail-label">
+        ${escapeHTML(label)}
+      </span>
+
+      <strong class="modal-detail-value">
+        ${escapeHTML(value || "Not listed")}
+      </strong>
+
+    </div>
+  `;
+}
+
+
+// Generate complete company information
+function renderCompanyModal(company) {
+
+  const companyName = company.name || "Name not listed";
+
+  const status = company.status || "Status not listed";
+
+  return `
+
+    <!-- Company status -->
+    <div class="modal-status-row">
+
+      <span class="status-badge ${statusClass(company.status)}">
+        ${escapeHTML(status)}
+      </span>
+
+      <span class="modal-record-type">
+        Company record
+      </span>
+
+    </div>
+
+
+    <!-- Section 1: Company Identity -->
+    <section class="modal-detail-section">
+
+      <div class="modal-section-heading">
+
+        <span class="modal-section-number">01</span>
+
+        <div>
+          <h3>Company Identity</h3>
+          <p>Basic information about the company</p>
+        </div>
+
+      </div>
+
+      <div class="modal-detail-grid">
+
+        ${renderModalDetail(
+          "Current Company Name",
+          company.name
+        )}
+
+        ${renderModalDetail(
+          "Previous Company Name",
+          company.old_name || "No previous name listed"
+        )}
+
+      </div>
+
+    </section>
+
+
+    <!-- Section 2: Registration Information -->
+    <section class="modal-detail-section">
+
+      <div class="modal-section-heading">
+
+        <span class="modal-section-number">02</span>
+
+        <div>
+          <h3>Registration Details</h3>
+          <p>Official company registration information</p>
+        </div>
+
+      </div>
+
+      <div class="modal-detail-grid">
+
+        ${renderModalDetail(
+          "Company Number (CIN)",
+          company.company_number
+        )}
+
+        ${renderModalDetail(
+          "Registered State",
+          company.state
+        )}
+
+        ${renderModalDetail(
+          "Date of Incorporation",
+          formatDate(company.incorporated)
+        )}
+
+        ${renderModalDetail(
+          "Company Status",
+          company.status
+        )}
+
+      </div>
+
+    </section>
+
+
+    <!-- Section 3: Financial Information -->
+    <section class="modal-detail-section">
+
+      <div class="modal-section-heading">
+
+        <span class="modal-section-number">03</span>
+
+        <div>
+          <h3>Financial Information</h3>
+          <p>Available financial details from the dataset</p>
+        </div>
+
+      </div>
+
+      <div class="modal-detail-grid">
+
+        ${renderModalDetail(
+          "Paid-up Capital",
+          formatCurrency(company.paid_up_capital_inr),
+          true
+        )}
+
+      </div>
+
+    </section>
+
+  `;
+}
+
+
+// Open the company details modal
+function openCompanyModal(company, triggerCard) {
+
+  if (!company || !elements.companyModal) return;
+
+  // Remember the selected card
+  lastFocusedCard = triggerCard || null;
+
+  // Update modal heading
+  elements.companyModalTitle.textContent =
+    company.name || "Company Details";
+
+  // Show company number in subtitle
+  elements.companyModalSubtitle.textContent =
+    company.company_number
+      ? `Company Number: ${company.company_number}`
+      : "Complete company information";
+
+  // Populate company information
+  elements.companyModalContent.innerHTML =
+    renderCompanyModal(company);
+
+  // Show source CSV filename
+  elements.companyModalSource.textContent = sourceName;
+
+  // Open modal using native dialog API
+  if (!elements.companyModal.open) {
+    elements.companyModal.showModal();
+  }
+
+}
+
+
+// Close company details modal
+function closeCompanyModal() {
+
+  if (elements.companyModal.open) {
+    elements.companyModal.close();
+  }
+
+}
+
 
 
 
@@ -1087,34 +1298,170 @@ elements.loadMore.addEventListener("click", () => {
   render();
 });
 
+
 elements.grid.addEventListener("click", async (event) => {
-  const button = event.target.closest("[data-copy]");
-  if (!button) return;
 
-  const value = button.dataset.copy;
-  const originalIcon = button.dataset.originalIcon || button.innerHTML;
-  button.dataset.originalIcon = originalIcon;
+  // ---------------------------------------
+  // 1. Handle copy company number
+  // ---------------------------------------
 
-  try {
-    await navigator.clipboard.writeText(value);
-    button.innerHTML = '<span aria-hidden="true">✓</span>';
-    button.classList.add("copied");
-    button.setAttribute("aria-label", "Company number copied");
-    button.title = "Copied";
-    showToast("Company number copied to clipboard.", "success");
+  const copyButton = event.target.closest("[data-copy]");
 
-    window.clearTimeout(button.copyResetTimer);
-    button.copyResetTimer = window.setTimeout(() => {
-      button.innerHTML = originalIcon;
-      button.classList.remove("copied");
-      button.setAttribute("aria-label", "Copy company number");
-      button.title = "Copy company number";
-      delete button.dataset.originalIcon;
-      delete button.copyResetTimer;
-    }, 1300);
-  } catch (error) {
-    showToast("Copy is not available in this browser.", "error");
+  if (copyButton) {
+
+    const value = copyButton.dataset.copy;
+
+    const originalIcon =
+      copyButton.dataset.originalIcon || copyButton.innerHTML;
+
+    copyButton.dataset.originalIcon = originalIcon;
+
+    try {
+      await navigator.clipboard.writeText(value);
+
+      copyButton.innerHTML =
+        '<span aria-hidden="true">✓</span>';
+
+      copyButton.classList.add("copied");
+
+      copyButton.setAttribute(
+        "aria-label",
+        "Company number copied"
+      );
+
+      copyButton.title = "Copied";
+
+      showToast(
+        "Company number copied to clipboard.",
+        "success"
+      );
+
+      window.clearTimeout(copyButton.copyResetTimer);
+
+      copyButton.copyResetTimer = window.setTimeout(() => {
+
+        copyButton.innerHTML = originalIcon;
+        copyButton.classList.remove("copied");
+
+        copyButton.setAttribute(
+          "aria-label",
+          "Copy company number"
+        );
+
+        copyButton.title = "Copy company number";
+
+        delete copyButton.dataset.originalIcon;
+        delete copyButton.copyResetTimer;
+
+      }, 1300);
+
+    } catch (error) {
+
+      showToast(
+        "Copy is not available in this browser.",
+        "error"
+      );
+
+    }
+
+    // Important: Do not open the modal after copying
+    return;
   }
+
+
+  // ---------------------------------------
+  // 2. Handle company card click
+  // ---------------------------------------
+
+  const card = event.target.closest(
+    ".company-card[data-company-index]"
+  );
+
+  if (!card) return;
+
+  const companyIndex = Number(card.dataset.companyIndex);
+
+  const company = companies[companyIndex];
+
+  if (!company) return;
+
+  openCompanyModal(company, card);
+
+});
+
+
+// Open company details using keyboard
+elements.grid.addEventListener("keydown", (event) => {
+
+  const card = event.target.closest(
+    ".company-card[data-company-index]"
+  );
+
+  // Only handle keyboard activation when the card itself is focused
+  if (!card || event.target !== card) return;
+
+  if (event.key === "Enter" || event.key === " ") {
+
+    event.preventDefault();
+
+    const companyIndex = Number(card.dataset.companyIndex);
+
+    const company = companies[companyIndex];
+
+    if (company) {
+      openCompanyModal(company, card);
+    }
+
+  }
+
+});
+
+// =========================================
+// MODAL CLOSE EVENTS
+// =========================================
+
+
+// Close using header close button
+elements.companyModalClose.addEventListener("click", () => {
+  closeCompanyModal();
+});
+
+
+// Close using footer close button
+elements.companyModalDone.addEventListener("click", () => {
+  closeCompanyModal();
+});
+
+
+// Close by clicking outside the modal
+elements.companyModal.addEventListener("click", (event) => {
+
+  if (event.target !== elements.companyModal) return;
+
+  const rect = elements.companyModal.getBoundingClientRect();
+
+  const clickedOutside =
+    event.clientX < rect.left ||
+    event.clientX > rect.right ||
+    event.clientY < rect.top ||
+    event.clientY > rect.bottom;
+
+  if (clickedOutside) {
+    closeCompanyModal();
+  }
+
+});
+
+
+// Restore keyboard focus after closing
+elements.companyModal.addEventListener("close", () => {
+
+  if (lastFocusedCard && lastFocusedCard.isConnected) {
+    lastFocusedCard.focus();
+  }
+
+  lastFocusedCard = null;
+
 });
 
 elements.upload.addEventListener("change", async (event) => {
